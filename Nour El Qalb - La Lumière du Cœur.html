@@ -1,0 +1,1701 @@
+<!DOCTYPE html>
+<html lang="fr" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Nour El Qalb | نور القلب - La Lumière du Cœur</title>
+    <!-- Chargement de Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Chargement de Tone.js pour les effets sonores doux générés sans fichiers externes -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/tone/14.8.49/Tone.js"></script>
+    <!-- Polices Google Fonts : Inter, Amiri (pour l'arabe élégant) et Plus Jakarta Sans -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Amiri:ital,wght@0,400;0,700;1,400&family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+    
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        display: ['Plus Jakarta Sans', 'sans-serif'],
+                        arabic: ['Amiri', 'serif'],
+                    },
+                    colors: {
+                        night: {
+                            950: '#060B19',
+                            900: '#0B132B',
+                            800: '#1C2541',
+                            700: '#2A365C',
+                        },
+                        emerald: {
+                            450: '#10B981',
+                            550: '#059669',
+                        },
+                        gold: {
+                            300: '#FDE68A',
+                            400: '#FBBF24',
+                            500: '#F59E0B',
+                            600: '#D97706',
+                        }
+                    },
+                    animation: {
+                        'float': 'float 4s ease-in-out infinite',
+                        'pulse-slow': 'pulse 3s cubic-bezier(0.4, 0, 0.6, 1) infinite',
+                        'twinkle': 'twinkle 2.5s ease-in-out infinite',
+                    },
+                    keyframes: {
+                        float: {
+                            '0%, 100%': { transform: 'translateY(0px)' },
+                            '50%': { transform: 'translateY(-8px)' },
+                        },
+                        twinkle: {
+                            '0%, 100%': { opacity: 0.3, transform: 'scale(0.8)' },
+                            '50%': { opacity: 1, transform: 'scale(1.2)' },
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        /* Styles personnalisés pour les cartes 3D, les animations et l'atmosphère */
+        body {
+            background-color: #060B19;
+            background-image: 
+                radial-gradient(circle at 15% 20%, rgba(16, 185, 129, 0.08) 0%, transparent 40%),
+                radial-gradient(circle at 85% 30%, rgba(251, 191, 36, 0.08) 0%, transparent 45%),
+                radial-gradient(circle at 50% 80%, rgba(28, 37, 65, 0.6) 0%, transparent 60%);
+            color: #F8FAFC;
+            overflow-x: hidden;
+        }
+
+        /* Effet 3D Flip Card */
+        .perspective-1000 {
+            perspective: 1000px;
+        }
+        .transform-style-3d {
+            transform-style: preserve-3d;
+            transition: transform 0.7s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+        .backface-hidden {
+            backface-visibility: hidden;
+            -webkit-backface-visibility: hidden;
+        }
+        .rotate-y-180 {
+            transform: rotateY(180deg);
+        }
+
+        /* Lueur dynamique de la lanterne */
+        .lantern-glow {
+            transition: filter 0.6s ease, transform 0.4s ease;
+        }
+
+        /* Barre de défilement élégante */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #060B19;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #1C2541;
+            border-radius: 9999px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #2A365C;
+        }
+
+        /* Animation de particule étoile */
+        @keyframes starPop {
+            0% {
+                opacity: 1;
+                transform: translate(0, 0) scale(0.5) rotate(0deg);
+            }
+            100% {
+                opacity: 0;
+                transform: translate(var(--tx), var(--ty)) scale(1.4) rotate(180deg);
+            }
+        }
+        .star-particle {
+            position: fixed;
+            pointer-events: none;
+            z-index: 9999;
+            animation: starPop 0.9s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        }
+
+        /* Cercle SVG Tasbih */
+        .tasbih-ring {
+            transition: stroke-dashoffset 0.35s cubic-bezier(0.4, 0, 0.2, 1);
+            transform: rotate(-90deg);
+            transform-origin: 50% 50%;
+        }
+    </style>
+</head>
+<body class="min-h-screen font-sans antialiased selection:bg-gold-400/30 selection:text-gold-300">
+
+    <!-- Étoiles d'arrière-plan décoratives -->
+    <div id="stars-bg" class="fixed inset-0 pointer-events-none z-0 overflow-hidden"></div>
+
+    <!-- Notification Toast (Remplace alert()) -->
+    <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none max-w-sm w-full px-4 sm:px-0"></div>
+
+    <!-- En-tête Principal -->
+    <header class="relative z-10 border-b border-white/10 bg-night-900/70 backdrop-blur-md sticky top-0">
+        <div class="max-w-6xl mx-auto px-4 py-3 flex items-center justify-between gap-4">
+            <!-- Logo & Titre -->
+            <div class="flex items-center gap-3">
+                <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-gold-400 to-amber-600 flex items-center justify-center shadow-lg shadow-gold-500/20">
+                    <svg class="w-6 h-6 text-night-950" fill="currentColor" viewBox="0 0 24 24">
+                        <path d="M12 2L14.8 8.5L22 9.3L16.5 14L18.2 21L12 17.3L5.8 21L7.5 14L2 9.3L9.2 8.5L12 2Z"/>
+                    </svg>
+                </div>
+                <div>
+                    <h1 class="font-display font-extrabold text-lg sm:text-xl tracking-tight text-white flex items-center gap-2">
+                        Nour El Qalb 
+                        <span class="font-arabic text-gold-400 text-xl sm:text-2xl font-normal">نور القلب</span>
+                    </h1>
+                    <p class="text-xs text-slate-400 hidden sm:block">Ton compagnon spirituel lumineux</p>
+                </div>
+            </div>
+
+            <!-- Contrôles rapides : Son & Points Nour -->
+            <div class="flex items-center gap-2 sm:gap-3">
+                <button id="sound-toggle" onclick="toggleSound()" title="Activer/Désactiver les sons doux" class="p-2.5 rounded-xl bg-night-800/80 hover:bg-night-700 border border-white/10 text-slate-300 hover:text-gold-400 transition active:scale-95">
+                    <span id="sound-icon">🔊</span>
+                </button>
+
+                <div class="flex items-center gap-2 bg-night-800/90 border border-gold-400/30 px-3.5 py-1.5 rounded-xl shadow-inner">
+                    <span class="text-gold-400 text-base animate-pulse">✨</span>
+                    <div class="text-right">
+                        <span id="header-points" class="font-display font-bold text-gold-400 text-sm sm:text-base">0</span>
+                        <span class="text-xs text-slate-300 font-medium">Nour</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Contenu Principal -->
+    <main class="relative z-10 max-w-6xl mx-auto px-4 py-6 sm:py-8 space-y-8">
+
+        <!-- 1. TABLEAU DE BORD 'NOUR' & LANTERNE MAGIQUE -->
+        <section class="rounded-3xl bg-gradient-to-br from-night-900/90 via-night-800/80 to-night-900/90 border border-white/10 p-6 sm:p-8 shadow-2xl relative overflow-hidden">
+            <!-- Halo lumineux dynamique derrière la lanterne -->
+            <div id="lantern-aura" class="absolute -right-10 -top-10 w-64 h-64 sm:w-80 sm:h-80 rounded-full bg-gold-400/10 blur-3xl transition-all duration-700 pointer-events-none"></div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
+                <!-- Colonne Gauche : Progression & Infos -->
+                <div class="lg:col-span-7 space-y-5">
+                    <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-500/15 border border-emerald-400/30 text-emerald-300 text-xs font-semibold">
+                        <span>🌙</span>
+                        <span id="current-date-display">Aujourd'hui est un beau jour pour illuminer ton cœur</span>
+                    </div>
+
+                    <div>
+                        <h2 class="font-display text-2xl sm:text-3xl font-extrabold text-white">
+                            Salam ! Ton cœur est au niveau : 
+                            <span id="level-title" class="text-transparent bg-clip-text bg-gradient-to-r from-gold-300 via-gold-400 to-amber-500">Cœur Étincelant</span>
+                        </h2>
+                        <p id="level-subtitle" class="text-slate-300 text-sm sm:text-base mt-1.5">
+                            Chaque prière, invocation ou verset lu fait grandir la lumière de ta lanterne.
+                        </p>
+                    </div>
+
+                    <!-- Barre de progression de niveau -->
+                    <div class="space-y-2 bg-night-950/60 p-4 rounded-2xl border border-white/5">
+                        <div class="flex justify-between items-center text-xs sm:text-sm font-semibold">
+                            <span class="text-gold-300 flex items-center gap-1.5">
+                                <span>⭐</span> Niveau <span id="level-number">1</span>
+                            </span>
+                            <span class="text-slate-400">
+                                <span id="xp-current" class="text-white">0</span> / <span id="xp-next">100</span> pts Nour
+                            </span>
+                        </div>
+                        <div class="w-full h-3.5 bg-night-800 rounded-full overflow-hidden p-0.5 border border-white/10">
+                            <div id="xp-bar" class="h-full rounded-full bg-gradient-to-r from-emerald-400 via-gold-400 to-amber-500 transition-all duration-500" style="width: 10%"></div>
+                        </div>
+                        <div class="flex flex-wrap justify-between items-center gap-2 pt-1 text-xs text-slate-400">
+                            <span>🔥 Série du jour : <strong id="daily-actions-count" class="text-emerald-400">0</strong> actions</span>
+                            <span id="badge-status" class="text-gold-400/90 font-medium">🏅 Défi du jour : À relever</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Colonne Droite : Lanterne Interactive SVG -->
+                <div class="lg:col-span-5 flex flex-col items-center justify-center">
+                    <button onclick="interactWithLantern(event)" title="Touche la lanterne pour diffuser de la lumière !" class="group relative flex flex-col items-center justify-center p-4 rounded-3xl focus:outline-none cursor-pointer">
+                        <!-- SVG Lanterne Orientale Étoilée -->
+                        <div id="lantern-wrapper" class="animate-float lantern-glow relative">
+                            <svg id="magic-lantern-svg" class="w-40 h-44 sm:w-48 sm:h-52 transition-transform duration-300 group-hover:scale-105 group-active:scale-95" viewBox="0 0 200 230" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                <!-- Anneau supérieur -->
+                                <circle cx="100" cy="18" r="10" stroke="#FBBF24" stroke-width="4"/>
+                                <path d="M100 28V42" stroke="#FBBF24" stroke-width="4" stroke-linecap="round"/>
+                                
+                                <!-- Dôme de la lanterne -->
+                                <path d="M65 72C65 52 80 42 100 42C120 42 135 52 135 72H65Z" fill="#1C2541" stroke="#FBBF24" stroke-width="3.5"/>
+                                <path d="M55 72H145L138 82H62L55 72Z" fill="#D97706"/>
+
+                                <!-- Corps vitré de la lanterne -->
+                                <path d="M64 82H136L146 155L132 175H68L54 155L64 82Z" fill="url(#lanternGlass)" stroke="#FBBF24" stroke-width="3.5"/>
+                                
+                                <!-- Motifs arabesques internes -->
+                                <path d="M100 82V175" stroke="#FBBF24" stroke-width="2" stroke-opacity="0.5"/>
+                                <path d="M64 125H136" stroke="#FBBF24" stroke-width="1.5" stroke-opacity="0.4"/>
+
+                                <!-- Flamme / Cœur lumineux central -->
+                                <g id="lantern-core">
+                                    <circle id="lantern-inner-glow" cx="100" cy="130" r="26" fill="#FBBF24" fill-opacity="0.35"/>
+                                    <path d="M100 105C100 105 116 122 116 135C116 143.837 108.837 151 100 151C91.1634 151 84 143.837 84 135C84 122 100 105 100 105Z" fill="url(#flameGrad)"/>
+                                    <circle cx="100" cy="136" r="6" fill="#FFFBEB"/>
+                                </g>
+
+                                <!-- Base de la lanterne -->
+                                <path d="M60 175H140L132 188H68L60 175Z" fill="#D97706"/>
+                                <path d="M85 188L100 208L115 188H85Z" fill="#1C2541" stroke="#FBBF24" stroke-width="3"/>
+
+                                <defs>
+                                    <linearGradient id="lanternGlass" x1="100" y1="82" x2="100" y2="175" gradientUnits="userSpaceOnUse">
+                                        <stop offset="0%" stop-color="#FDE68A" stop-opacity="0.25"/>
+                                        <stop offset="50%" stop-color="#F59E0B" stop-opacity="0.35"/>
+                                        <stop offset="100%" stop-color="#10B981" stop-opacity="0.2"/>
+                                    </linearGradient>
+                                    <linearGradient id="flameGrad" x1="100" y1="105" x2="100" y2="151" gradientUnits="userSpaceOnUse">
+                                        <stop offset="0%" stop-color="#FEF3C7"/>
+                                        <stop offset="50%" stop-color="#FBBF24"/>
+                                        <stop offset="100%" stop-color="#F59E0B"/>
+                                    </linearGradient>
+                                </defs>
+                            </svg>
+                        </div>
+                        <span class="mt-2 text-xs font-medium text-gold-300/80 bg-night-950/70 px-3 py-1 rounded-full border border-gold-400/20 group-hover:border-gold-400/50 transition">
+                            ✨ Touche la lanterne pour un rappel doux
+                        </span>
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- Navigation par Onglets Ludiques -->
+        <nav class="flex flex-wrap justify-center gap-2 sm:gap-3 bg-night-900/70 p-2 rounded-2xl border border-white/10 backdrop-blur-md">
+            <button onclick="switchTab('all')" data-tab="all" class="tab-btn active px-4 py-2.5 rounded-xl text-sm font-semibold transition flex items-center gap-2 bg-gradient-to-r from-emerald-500 to-teal-600 text-white shadow-lg">
+                <span>🌟</span> Tout voir
+            </button>
+            <button onclick="switchTab('salat')" data-tab="salat" class="tab-btn px-4 py-2.5 rounded-xl text-sm font-semibold transition flex items-center gap-2 text-slate-300 hover:bg-night-800">
+                <span>🕌</span> Horaires Salat
+            </button>
+            <button onclick="switchTab('wisdom')" data-tab="wisdom" class="tab-btn px-4 py-2.5 rounded-xl text-sm font-semibold transition flex items-center gap-2 text-slate-300 hover:bg-night-800">
+                <span>🃏</span> Cartes Sagesses
+            </button>
+            <button onclick="switchTab('adhkar')" data-tab="adhkar" class="tab-btn px-4 py-2.5 rounded-xl text-sm font-semibold transition flex items-center gap-2 text-slate-300 hover:bg-night-800">
+                <span>📿</span> Trucs à dire & Tasbih
+            </button>
+            <button onclick="switchTab('challenges')" data-tab="challenges" class="tab-btn px-4 py-2.5 rounded-xl text-sm font-semibold transition flex items-center gap-2 text-slate-300 hover:bg-night-800">
+                <span>🏆</span> Défis
+            </button>
+            <button onclick="switchTab('quiz')" data-tab="quiz" class="tab-btn px-4 py-2.5 rounded-xl text-sm font-semibold transition flex items-center gap-2 text-slate-300 hover:bg-night-800">
+                <span>🎯</span> Défi Quiz
+            </button>
+        </nav>
+
+        <!-- 2. SECTION HORAIRES DE SALAT -->
+        <section id="section-salat" class="app-section space-y-4">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-night-900/80 border border-white/10 p-5 rounded-3xl">
+                <div>
+                    <h3 class="font-display text-xl font-bold text-white flex items-center gap-2">
+                        <span class="text-2xl">🕌</span> Les 5 Rendez-vous de Lumière (Salat)
+                    </h3>
+                    <p class="text-xs sm:text-sm text-slate-400 mt-0.5">
+                        Horaires calés sur <strong id="city-name-display" class="text-emerald-400">Alger</strong> • Valide tes prières pour illuminer ta journée
+                    </p>
+                </div>
+
+                <!-- Compte à rebours dynamique & Sélecteur de ville -->
+                <div class="flex flex-wrap items-center gap-3">
+                    <select id="city-selector" onchange="changeCity(this.value)" class="bg-night-800 text-slate-200 text-xs sm:text-sm rounded-xl px-3 py-2 border border-white/10 focus:outline-none focus:border-gold-400">
+                        <option value="alger">🇩🇿 Alger</option>
+                        <option value="oran">🇩🇿 Oran</option>
+                        <option value="constantine">🇩🇿 Constantine</option>
+                        <option value="paris">🇫🇷 Paris</option>
+                        <option value="lyon">🇫🇷 Lyon</option>
+                        <option value="montreal">🇨🇦 Montréal</option>
+                    </select>
+
+                    <div class="bg-gradient-to-r from-night-800 to-night-700 border border-gold-400/30 px-4 py-2 rounded-2xl flex items-center gap-2.5">
+                        <span class="text-gold-400 text-lg">⏳</span>
+                        <div>
+                            <div class="text-[11px] uppercase tracking-wider text-slate-400 font-semibold">Prochaine : <span id="next-prayer-name" class="text-gold-300">--</span></div>
+                            <div id="prayer-countdown" class="font-display font-bold text-white text-sm sm:text-base tabular-nums">00:00:00</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Grille des 5 Prières -->
+            <div id="prayers-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3.5">
+                <!-- Généré dynamiquement par JS -->
+            </div>
+        </section>
+
+        <!-- 3. SECTION VERSETS DU CORAN & HADITHS (CARTES MYSTÈRES À RETOURNER) -->
+        <section id="section-wisdom" class="app-section space-y-4">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <div>
+                    <h3 class="font-display text-xl font-bold text-white flex items-center gap-2">
+                        <span class="text-2xl">🃏</span> Cartes Mystères : Coran & Hadiths
+                    </h3>
+                    <p class="text-xs sm:text-sm text-slate-400">
+                        Clique sur une carte pour la retourner et découvrir une perle de sagesse (+15 Nour)
+                    </p>
+                </div>
+                <button onclick="shuffleWisdomCards(event)" class="self-start sm:self-auto px-4 py-2.5 rounded-xl bg-night-800 hover:bg-night-700 border border-gold-400/30 text-gold-300 text-xs sm:text-sm font-semibold flex items-center gap-2 transition active:scale-95">
+                    <span>🔄</span> Tirer 3 nouvelles cartes
+                </button>
+            </div>
+
+            <!-- Grille de 3 Cartes Mystères 3D -->
+            <div id="wisdom-cards-grid" class="grid grid-cols-1 md:grid-cols-3 gap-5">
+                <!-- Généré dynamiquement par JS -->
+            </div>
+        </section>
+
+        <!-- 4. SECTION TRUCS À DIRE (INVOCATIONS / ADHKAR) & COMPTEUR TASBIH -->
+        <section id="section-adhkar" class="app-section grid grid-cols-1 lg:grid-cols-12 gap-6">
+            
+            <!-- Colonne Gauche (7 cols) : Invocations du quotidien ("Trucs à dire") -->
+            <div class="lg:col-span-7 space-y-4">
+                <div>
+                    <h3 class="font-display text-xl font-bold text-white flex items-center gap-2">
+                        <span class="text-2xl">💬</span> Trucs à dire au quotidien (Adhkar)
+                    </h3>
+                    <p class="text-xs sm:text-sm text-slate-400">
+                        Des mots simples et puissants pour chaque moment de ta journée (+10 Nour)
+                    </p>
+                </div>
+
+                <!-- Filtres d'humeur / moment -->
+                <div id="adhkar-list" class="space-y-3">
+                    <!-- Généré dynamiquement par JS -->
+                </div>
+            </div>
+
+            <!-- Colonne Droite (5 cols) : Compteur Tasbih Interactif -->
+            <div class="lg:col-span-5">
+                <div class="h-full rounded-3xl bg-gradient-to-b from-night-900/95 to-night-800/90 border border-emerald-500/25 p-6 flex flex-col items-center justify-between text-center shadow-xl">
+                    <div class="w-full">
+                        <span class="inline-block px-3 py-1 rounded-full bg-emerald-500/15 text-emerald-300 text-xs font-semibold mb-2">
+                            📿 Tasbih Lumineux
+                        </span>
+                        <h4 class="font-display text-lg font-bold text-white">Cercle de Dhikr</h4>
+
+                        <!-- Sélecteur d'objectif (30, 33, 100 fois) -->
+                        <div class="flex items-center justify-center gap-2 mt-2">
+                            <span class="text-[11px] text-slate-400 font-medium">Objectif :</span>
+                            <button onclick="setTasbihGoal(30)" id="goal-btn-30" class="goal-btn px-2.5 py-1 rounded-lg text-xs font-bold bg-night-950/80 text-slate-300 border border-white/10 hover:border-gold-400/50 transition">30x</button>
+                            <button onclick="setTasbihGoal(33)" id="goal-btn-33" class="goal-btn px-2.5 py-1 rounded-lg text-xs font-bold bg-gold-400 text-night-950 border border-gold-400 transition">33x</button>
+                            <button onclick="setTasbihGoal(100)" id="goal-btn-100" class="goal-btn px-2.5 py-1 rounded-lg text-xs font-bold bg-night-950/80 text-slate-300 border border-white/10 hover:border-gold-400/50 transition">100x</button>
+                        </div>
+                        
+                        <!-- Sélecteur de formule de Tasbih -->
+                        <div class="grid grid-cols-2 sm:grid-cols-3 gap-1.5 mt-3 bg-night-950/70 p-1.5 rounded-2xl border border-white/5">
+                            <button onclick="selectDhikr(0)" id="dhikr-btn-0" class="dhikr-select-btn py-2 px-2 rounded-xl text-xs font-bold bg-emerald-500 text-night-950 transition">
+                                SubhanAllah
+                            </button>
+                            <button onclick="selectDhikr(1)" id="dhikr-btn-1" class="dhikr-select-btn py-2 px-2 rounded-xl text-xs font-bold text-slate-300 hover:bg-night-800 transition">
+                                Alhamdulillah
+                            </button>
+                            <button onclick="selectDhikr(2)" id="dhikr-btn-2" class="dhikr-select-btn py-2 px-2 rounded-xl text-xs font-bold text-slate-300 hover:bg-night-800 transition">
+                                Allahu Akbar
+                            </button>
+                            <button onclick="selectDhikr(3)" id="dhikr-btn-3" class="dhikr-select-btn py-2 px-2 rounded-xl text-xs font-bold text-slate-300 hover:bg-night-800 transition">
+                                Astaghfirullah
+                            </button>
+                            <button onclick="selectDhikr(4)" id="dhikr-btn-4" class="dhikr-select-btn py-2 px-2 rounded-xl text-xs font-bold text-slate-300 hover:bg-night-800 transition">
+                                La ilaha illallah
+                            </button>
+                            <button onclick="selectDhikr(5)" id="dhikr-btn-5" class="dhikr-select-btn py-2 px-2 rounded-xl text-xs font-bold text-slate-300 hover:bg-night-800 transition">
+                                Salawat ﷺ
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Affichage Arabe & Traduction du Dhikr actif -->
+                    <div class="my-4">
+                        <p id="tasbih-arabic" class="font-arabic text-3xl sm:text-4xl text-gold-300 font-bold mb-1">سُبْحَانَ اللَّهِ</p>
+                        <p id="tasbih-meaning" class="text-xs text-slate-300 italic">« Gloire et pureté à Allah »</p>
+                    </div>
+
+                    <!-- Bouton Circulaire Tactile avec Jauge SVG -->
+                    <div class="relative flex items-center justify-center my-2">
+                        <svg class="w-44 h-44" viewBox="0 0 160 160">
+                            <!-- Cercle de fond -->
+                            <circle cx="80" cy="80" r="68" stroke="#1C2541" stroke-width="10" fill="none"/>
+                            <!-- Cercle de progression -->
+                            <circle id="tasbih-progress-ring" class="tasbih-ring" cx="80" cy="80" r="68" stroke="url(#tasbihGrad)" stroke-width="10" stroke-linecap="round" fill="none" stroke-dasharray="427.25" stroke-dashoffset="427.25"/>
+                            <defs>
+                                <linearGradient id="tasbihGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                                    <stop offset="0%" stop-color="#10B981"/>
+                                    <stop offset="100%" stop-color="#FBBF24"/>
+                                </linearGradient>
+                            </defs>
+                        </svg>
+
+                        <button onclick="incrementTasbih(event)" class="absolute w-32 h-32 rounded-full bg-gradient-to-br from-emerald-500 to-teal-700 hover:from-emerald-400 hover:to-teal-600 active:scale-90 transition-all duration-150 shadow-lg shadow-emerald-500/30 flex flex-col items-center justify-center text-white border-2 border-emerald-300/40 cursor-pointer select-none">
+                            <span id="tasbih-count" class="font-display text-4xl font-extrabold leading-none">0</span>
+                            <span id="tasbih-goal-label" class="text-xs font-semibold text-emerald-100 mt-1">/ 33</span>
+                            <span class="text-[10px] uppercase tracking-wider mt-1 opacity-80">Appuie</span>
+                        </button>
+                    </div>
+
+                    <div class="w-full flex items-center justify-between pt-3 border-t border-white/10 text-xs text-slate-400">
+                        <span>Total cycles : <strong id="tasbih-cycles" class="text-gold-400">0</strong></span>
+                        <button onclick="resetTasbih()" class="text-slate-400 hover:text-white underline transition">Remettre à 0</button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- SECTION DÉFIS SPIRITUELS DU JOUR -->
+        <section id="section-challenges" class="app-section space-y-4">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                <div>
+                    <h3 class="font-display text-xl font-bold text-white flex items-center gap-2">
+                        <span class="text-2xl">🏆</span> Défis de Lumière du Jour
+                    </h3>
+                    <p class="text-xs sm:text-sm text-slate-400">
+                        Relève ces petites missions spirituelles pour faire rayonner ta journée (+25 Nour par défi)
+                    </p>
+                </div>
+                <span class="text-xs font-bold px-3 py-1.5 rounded-xl bg-gold-400/15 text-gold-300 border border-gold-400/30 self-start sm:self-auto">
+                    <span id="challenges-completed-count">0</span> / 4 Défis accomplis
+                </span>
+            </div>
+
+            <div id="challenges-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                <!-- Généré dynamiquement par JS -->
+            </div>
+        </section>
+
+        <!-- 5. SECTION MINI-DÉFI / QUIZ RAPIDE DU JOUR -->
+        <section id="section-quiz" class="app-section">
+            <div class="rounded-3xl bg-gradient-to-r from-night-900 via-night-800/95 to-night-900 border border-gold-400/25 p-6 sm:p-8 shadow-xl">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
+                    <div>
+                        <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-gold-400/15 text-gold-300 text-xs font-bold mb-2">
+                            <span>🎯</span> Défi Spiritualité & Savoir
+                        </span>
+                        <h3 class="font-display text-xl sm:text-2xl font-bold text-white">Le Mini-Quiz Lumineux (3 Questions)</h3>
+                        <p class="text-xs sm:text-sm text-slate-400 mt-0.5">Réponds avec bienveillance pour débloquer ton badge du jour et +30 points Nour !</p>
+                    </div>
+                    <button onclick="restartQuiz()" class="self-start sm:self-auto px-3.5 py-2 rounded-xl bg-night-700/80 hover:bg-night-700 text-xs font-semibold text-slate-200 border border-white/10 transition">
+                        ↻ Nouveau Quiz
+                    </button>
+                </div>
+
+                <!-- Conteneur dynamique du Quiz -->
+                <div id="quiz-container" class="bg-night-950/60 rounded-2xl p-5 sm:p-6 border border-white/10">
+                    <!-- Généré dynamiquement par JS -->
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Pied de page bienveillant -->
+    <footer class="relative z-10 border-t border-white/10 mt-12 py-6 text-center text-xs text-slate-400 px-4">
+        <p class="font-medium text-slate-300">Nour El Qalb (نور القلب) — Que la paix et la lumière accompagnent chacun de tes pas.</p>
+        <p class="mt-1 opacity-75">Ta progression est sauvegardée automatiquement sur cet appareil.</p>
+    </footer>
+
+    <script>
+        /* ==========================================================================
+           DONNÉES DU SITE (HORAIRES, VERSETS/HADITHS, INVOCATIONS, QUIZ)
+           ========================================================================== */
+
+        // 1. Horaires de prière par ville (heures réalistes)
+        const CITY_SCHEDULES = {
+            alger: {
+                name: "Alger",
+                prayers: [
+                    { id: 'fajr', name: 'Fajr', arabic: 'الفجر', time: '05:48', icon: '🌅', desc: 'L’aube nouvelle' },
+                    { id: 'dhuhr', name: 'Dhuhr', arabic: 'الظهر', time: '12:42', icon: '☀️', desc: 'La pause du midi' },
+                    { id: 'asr', name: 'Asr', arabic: 'العصر', time: '15:25', icon: '🌤️', desc: 'La lumière de l’après-midi' },
+                    { id: 'maghrib', name: 'Maghrib', arabic: 'المغرب', time: '17:48', icon: '🌇', desc: 'Le coucher du soleil' },
+                    { id: 'isha', name: 'Isha', arabic: 'العشاء', time: '19:08', icon: '🌙', desc: 'La sérénité de la nuit' }
+                ]
+            },
+            oran: {
+                name: "Oran",
+                prayers: [
+                    { id: 'fajr', name: 'Fajr', arabic: 'الفجر', time: '06:02', icon: '🌅', desc: 'L’aube nouvelle' },
+                    { id: 'dhuhr', name: 'Dhuhr', arabic: 'الظهر', time: '12:56', icon: '☀️', desc: 'La pause du midi' },
+                    { id: 'asr', name: 'Asr', arabic: 'العصر', time: '15:40', icon: '🌤️', desc: 'La lumière de l’après-midi' },
+                    { id: 'maghrib', name: 'Maghrib', arabic: 'المغرب', time: '18:03', icon: '🌇', desc: 'Le coucher du soleil' },
+                    { id: 'isha', name: 'Isha', arabic: 'العشاء', time: '19:22', icon: '🌙', desc: 'La sérénité de la nuit' }
+                ]
+            },
+            constantine: {
+                name: "Constantine",
+                prayers: [
+                    { id: 'fajr', name: 'Fajr', arabic: 'الفجر', time: '05:34', icon: '🌅', desc: 'L’aube nouvelle' },
+                    { id: 'dhuhr', name: 'Dhuhr', arabic: 'الظهر', time: '12:28', icon: '☀️', desc: 'La pause du midi' },
+                    { id: 'asr', name: 'Asr', arabic: 'العصر', time: '15:11', icon: '🌤️', desc: 'La lumière de l’après-midi' },
+                    { id: 'maghrib', name: 'Maghrib', arabic: 'المغرب', time: '17:34', icon: '🌇', desc: 'Le coucher du soleil' },
+                    { id: 'isha', name: 'Isha', arabic: 'العشاء', time: '18:54', icon: '🌙', desc: 'La sérénité de la nuit' }
+                ]
+            },
+            paris: {
+                name: "Paris",
+                prayers: [
+                    { id: 'fajr', name: 'Fajr', arabic: 'الفجر', time: '06:35', icon: '🌅', desc: 'L’aube nouvelle' },
+                    { id: 'dhuhr', name: 'Dhuhr', arabic: 'الظهر', time: '12:45', icon: '☀️', desc: 'La pause du midi' },
+                    { id: 'asr', name: 'Asr', arabic: 'العصر', time: '14:52', icon: '🌤️', desc: 'La lumière de l’après-midi' },
+                    { id: 'maghrib', name: 'Maghrib', arabic: 'المغرب', time: '17:02', icon: '🌇', desc: 'Le coucher du soleil' },
+                    { id: 'isha', name: 'Isha', arabic: 'العشاء', time: '18:40', icon: '🌙', desc: 'La sérénité de la nuit' }
+                ]
+            },
+            lyon: {
+                name: "Lyon",
+                prayers: [
+                    { id: 'fajr', name: 'Fajr', arabic: 'الفجر', time: '06:22', icon: '🌅', desc: 'L’aube nouvelle' },
+                    { id: 'dhuhr', name: 'Dhuhr', arabic: 'الظهر', time: '12:36', icon: '☀️', desc: 'La pause du midi' },
+                    { id: 'asr', name: 'Asr', arabic: 'العصر', time: '14:48', icon: '🌤️', desc: 'La lumière de l’après-midi' },
+                    { id: 'maghrib', name: 'Maghrib', arabic: 'المغرب', time: '17:01', icon: '🌇', desc: 'Le coucher du soleil' },
+                    { id: 'isha', name: 'Isha', arabic: 'العشاء', time: '18:35', icon: '🌙', desc: 'La sérénité de la nuit' }
+                ]
+            },
+            montreal: {
+                name: "Montréal",
+                prayers: [
+                    { id: 'fajr', name: 'Fajr', arabic: 'الفجر', time: '05:42', icon: '🌅', desc: 'L’aube nouvelle' },
+                    { id: 'dhuhr', name: 'Dhuhr', arabic: 'الظهر', time: '11:48', icon: '☀️', desc: 'La pause du midi' },
+                    { id: 'asr', name: 'Asr', arabic: 'العصر', time: '14:02', icon: '🌤️', desc: 'La lumière de l’après-midi' },
+                    { id: 'maghrib', name: 'Maghrib', arabic: 'المغرب', time: '16:15', icon: '🌇', desc: 'Le coucher du soleil' },
+                    { id: 'isha', name: 'Isha', arabic: 'العشاء', time: '17:45', icon: '🌙', desc: 'La sérénité de la nuit' }
+                ]
+            }
+        };
+
+        // 2. Base de données des Versets du Coran et Hadiths Authentiques
+        const WISDOM_DECK = [
+            {
+                id: 'w1',
+                type: 'Verset du Coran',
+                source: 'Sourate Ash-Sharh (94:5-6)',
+                arabic: 'فَإِنَّ مَعَ الْعُسْرِ يُسْرًا ۝ إِنَّ مَعَ الْعُسْرِ يُسْرًا',
+                phonetic: 'Fa inna ma‘al-‘usri yusrâ, inna ma‘al-‘usri yusrâ.',
+                french: '« À côté de la difficulté est, certes, une facilité ! À côté de la difficulté est, certes, une facilité ! »',
+                note: 'Peu importe l’épreuve que tu traverses aujourd’hui, Allah a déjà préparé deux facilités pour l’accompagner. Garde espoir !'
+            },
+            {
+                id: 'w2',
+                type: 'Hadith Authentique',
+                source: 'Rapporté par Muslim',
+                arabic: 'تَبَسُّمُكَ فِي وَجْهِ أَخِيكَ لَكَ صَدَقَةٌ',
+                phonetic: 'Tabassumuka fî wajhi akhîka laka sadaqah.',
+                french: '« Ton sourire adressé à ton frère (ou ta sœur) est une aumône. »',
+                note: 'Faire le bien ne demande pas toujours de grands moyens : un simple sourire sincère illumine les cœurs et compte comme une bonne action !'
+            },
+            {
+                id: 'w3',
+                type: 'Verset du Coran',
+                source: 'Sourate Ar-Ra‘d (13:28)',
+                arabic: 'أَلَا بِذِكْرِ اللَّهِ تَطْمَئِنُّ الْقُلُوبُ',
+                phonetic: 'Alâ bi-dhikri-llâhi tatma’innul-qulûb.',
+                french: '« N’est-ce point par l’évocation d’Allah que se tranquillisent les cœurs ? »',
+                note: 'Quand ton esprit s’agite ou stresse, prends une grande respiration et prononce le nom d’Allah : la paix intérieure revient aussitôt.'
+            },
+            {
+                id: 'w4',
+                type: 'Hadith Authentique',
+                source: 'Rapporté par Al-Bukhari & Muslim',
+                arabic: 'أَحَبُّ الأَعْمَالِ إِلَى اللَّهِ أَدْوَمُهَا وَإِنْ قَلَّ',
+                phonetic: 'Ahabbul-a‘mâli ilallâhi adwamuhâ wa in qall.',
+                french: '« Les actes les plus aimés d’Allah sont les plus réguliers, même s’ils sont modestes. »',
+                note: 'Pas besoin de tout faire d’un coup : un petit rappel chaque jour vaut mieux qu’un grand effort une seule fois par mois.'
+            },
+            {
+                id: 'w5',
+                type: 'Verset du Coran',
+                source: 'Sourate Al-Baqarah (2:152)',
+                arabic: 'فَاذْكُرُونِي أَذْكُرْكُمْ وَاشْكُرُوا لِي وَلَا تَكْفُرُونِ',
+                phonetic: 'Fadhkurûnî adhkurkum washkurû lî wa lâ takfurûn.',
+                french: '« Souvenez-vous de Moi donc, Je vous récompenserai. Remerciez-Moi et ne soyez pas ingrats envers Moi. »',
+                note: 'Imagine : le Créateur de l’univers se souvient de toi dès que tu penses à Lui !'
+            },
+            {
+                id: 'w6',
+                type: 'Hadith Authentique',
+                source: 'Rapporté par Al-Bukhari & Muslim',
+                arabic: 'الْكَلِمَةُ الطَّيِّبَةُ صَدَقَةٌ',
+                phonetic: 'Al-kalimatut-tayyibatu sadaqah.',
+                french: '« La bonne parole est une aumône. »',
+                note: 'Encourager quelqu’un, dire merci ou complimenter sincèrement est un trésor sur ta balance.'
+            },
+            {
+                id: 'w7',
+                type: 'Verset du Coran',
+                source: 'Sourate Al-Baqarah (2:286)',
+                arabic: 'لَا يُكَلِّفُ اللَّهُ نَفْسًا إِلَّا وُسْعَهَا',
+                phonetic: 'Lâ yukallifullâhu nafsan illâ wus‘ahâ.',
+                french: '« Allah n’impose à aucune âme une charge supérieure à sa capacité. »',
+                note: 'Tu as en toi la force nécessaire pour surmonter ce que tu vis, car Allah connaît parfaitement tes capacités.'
+            },
+            {
+                id: 'w8',
+                type: 'Hadith Authentique',
+                source: 'Rapporté par At-Tirmidhi',
+                arabic: 'خَيْرُكُمْ مَنْ تَعَلَّمَ الْقُرْآنَ وَعَلَّمَهُ',
+                phonetic: 'Khayrukum man ta‘allamal-Qur’âna wa ‘allamah.',
+                french: '« Le meilleur d’entre vous est celui qui apprend le Coran et l’enseigne. »',
+                note: 'Chaque lettre lue ou apprise apporte une lumière supplémentaire dans ton cœur.'
+            },
+            {
+                id: 'w9',
+                type: 'Verset du Coran',
+                source: 'Sourate Ghafir (40:60)',
+                arabic: 'ادْعُونِي أَسْتَجِبْ لَكُمْ',
+                phonetic: 'Ud‘ûnî astajib lakum.',
+                french: '« Invoquez-Moi, Je vous répondrai. »',
+                note: 'La porte de l’invocation (Du‘a) n’est jamais fermée. Parle à Allah avec tes propres mots, Il t’écoute toujours.'
+            }
+        ];
+
+        // 3. Trucs à dire au quotidien (Invocations / Adhkar)
+        const ADHKAR_LIST = [
+            {
+                id: 'a1',
+                situation: '☀️ Quand tu te réveilles',
+                tag: 'Matin',
+                arabic: 'الْحَمْدُ لِلَّهِ الَّذِي أَحْيَانَا بَعْدَ مَا أَمَاتَنَا وَإِلَيْهِ النُّشُورُ',
+                phonetic: 'Alhamdu lillâhil-ladhî ahyânâ ba‘da mâ amâtanâ wa ilayhin-nushûr.',
+                french: '« Louange à Allah qui nous a rendu la vie après nous avoir fait dormir, et c’est vers Lui que se fera le retour. »'
+            },
+            {
+                id: 'a2',
+                situation: '🍽️ Avant de manger ou boire (Bismillah)',
+                tag: 'Bismillah',
+                arabic: 'بِسْمِ اللَّهِ وَعَلَى بَرَكَةِ اللَّهِ',
+                phonetic: 'Bismillâhi wa ‘alâ barakatillâh.',
+                french: '« Au nom d’Allah et avec la bénédiction d’Allah. »'
+            },
+            {
+                id: 'a6',
+                situation: '🚪 En sortant de la maison (Bismillah)',
+                tag: 'Protection',
+                arabic: 'بِسْمِ اللَّهِ ، تَوَكَّلْتُ عَلَى اللَّهِ ، وَلَا حَوْلَ وَلَا قُوَّةَ إِلَّا بِاللَّهِ',
+                phonetic: 'Bismillâh, tawakkaltu ‘alallâh, wa lâ hawla wa lâ quwwata illâ billâh.',
+                french: '« Au nom d’Allah, je place ma confiance en Allah, et il n’y a de force ni de puissance qu’en Allah. »'
+            },
+            {
+                id: 'a7',
+                situation: '🚗 En montant dans un transport / voiture',
+                tag: 'Voyage',
+                arabic: 'بِسْمِ اللَّهِ ۝ سُبْحَانَ الَّذِي سَخَّرَ لَنَا هَذَا وَمَا كُنَّا لَهُ مُقْرِنِينَ',
+                phonetic: 'Bismillâh. Subhânal-ladhî sakhkhara lanâ hâdhâ wa mâ kunnâ lahu muqrinîn.',
+                french: '« Au nom d’Allah. Gloire à Celui qui a mis ceci à notre service alors que nous n’étions pas capables de le dominer. »'
+            },
+            {
+                id: 'a8',
+                situation: '🪞 En te regardant dans le miroir',
+                tag: 'Caractère',
+                arabic: 'اللَّهُمَّ أَنْتَ حَسَّنْتَ خَلْقِي فَحَسِّنْ خُلُقِي',
+                phonetic: 'Allâhumma anta hassanta khalqî fa hassin khuluqî.',
+                french: '« Ô Allah, Tu as embelli mon apparence physique, embellis donc mon caractère. »'
+            },
+            {
+                id: 'a3',
+                situation: '🌿 Quand tu stresses ou as le cœur lourd',
+                tag: 'Apaisement',
+                arabic: 'حَسْبُنَا اللَّهُ وَنِعْمَ الْوَكِيلُ',
+                phonetic: 'Hasbunallâhu wa ni‘mal-wakîl.',
+                french: '« Allah nous suffit, Il est notre meilleur garant. »'
+            },
+            {
+                id: 'a4',
+                situation: '✨ Pour remercier Allah d’un bienfait',
+                tag: 'Gratitude',
+                arabic: 'الْحَمْدُ لِلَّهِ رَبِّ الْعَالَمِينَ',
+                phonetic: 'Alhamdu lillâhi Rabbil-‘âlamîn.',
+                french: '« Louange à Allah, Seigneur de l’univers. »'
+            },
+            {
+                id: 'a5',
+                situation: '🌙 Avant de dormir',
+                tag: 'Soir',
+                arabic: 'بِاسْمِكَ اللَّهُمَّ أَمُوتُ وَأَحْيَا',
+                phonetic: 'Bismika Allâhumma amûtu wa ahyâ.',
+                french: '« C’est en Ton nom, ô Allah, que je meurs (m’endors) et que je vis. »'
+            }
+        ];
+
+        // 4. Formules du Tasbih
+        const DHIKR_OPTIONS = [
+            { name: 'SubhanAllah', arabic: 'سُبْحَانَ اللَّهِ', meaning: '« Gloire et pureté à Allah »' },
+            { name: 'Alhamdulillah', arabic: 'الْحَمْدُ لِلَّهِ', meaning: '« Louange et gratitude à Allah »' },
+            { name: 'Allahu Akbar', arabic: 'اللَّهُ أَكْبَرُ', meaning: '« Allah est le Plus Grand »' },
+            { name: 'Astaghfirullah', arabic: 'أَسْتَغْفِرُ اللَّهَ', meaning: '« Je demande pardon à Allah »' },
+            { name: 'La ilaha illallah', arabic: 'لَا إِلَهَ إِلَّا اللَّهُ', meaning: '« Il n’y a de divinité digne d’adoration qu’Allah »' },
+            { name: 'Salawat ﷺ', arabic: 'اللَّهُمَّ صَلِّ عَلَى مُحَمَّدٍ', meaning: '« Ô Allah, prie sur Muhammad ﷺ »' }
+        ];
+
+        // Défis Spirituels du Jour
+        const DAILY_CHALLENGES = [
+            {
+                id: 'ch_subhan30',
+                icon: '📿',
+                title: 'Défi SubhanAllah 30x',
+                desc: 'Récite SubhanAllah 30 fois (ou un cycle complet) dans le cercle de Dhikr.',
+                reward: 25
+            },
+            {
+                id: 'ch_bismillah',
+                icon: '✨',
+                title: 'Le Réflexe Bismillah',
+                desc: 'Dis « Bismillah » avant de manger, boire ou commencer une tâche importante.',
+                reward: 25
+            },
+            {
+                id: 'ch_smile',
+                icon: '😊',
+                title: 'Sadaqa du Sourire',
+                desc: 'Offre un sourire sincère et dis « Salam Alaykoum » à quelqu’un aujourd’hui.',
+                reward: 25
+            },
+            {
+                id: 'ch_istighfar100',
+                icon: '🕊️',
+                title: 'Défi 100 Astaghfirullah',
+                desc: 'Règle le Tasbih sur 100x et purifie ton cœur avec Astaghfirullah.',
+                reward: 35
+            }
+        ];
+
+        // 5. Banque de Questions pour le Mini-Quiz
+        const QUIZ_POOL = [
+            {
+                question: "D’après le Hadith, quel geste tout simple envers ton prochain est considéré comme une aumône (Sadaqa) ?",
+                options: ["Lui offrir un sourire sincère", "Marcher très vite", "Rester silencieux toute la journée"],
+                correct: 0,
+                explanation: "Exact ! Le Prophète ﷺ a dit : « Ton sourire adressé à ton frère est une aumône. »"
+            },
+            {
+                question: "Dans la sourate Ash-Sharh, qu’est-ce qui accompagne toujours chaque difficulté ?",
+                options: ["L’attente infinie", "Une facilité", "Le doute"],
+                correct: 1,
+                explanation: "Bravo ! « À côté de la difficulté est, certes, une facilité ! »"
+            },
+            {
+                question: "Que dit-on avant de commencer à manger pour demander la bénédiction d’Allah ?",
+                options: ["Alhamdulillah", "Bismillah", "MashaAllah"],
+                correct: 1,
+                explanation: "Parfait ! On commence toujours par « Bismillah » (Au nom d’Allah)."
+            },
+            {
+                question: "Qu’est-ce qui tranquillise et apaise véritablement les cœurs selon le Coran (13:28) ?",
+                options: ["L’évocation d’Allah (le Dhikr)", "Accumuler des richesses", "Dormir toute la journée"],
+                correct: 0,
+                explanation: "Magnifique ! « N’est-ce point par l’évocation d’Allah que se tranquillisent les cœurs ? »"
+            },
+            {
+                question: "Quelles sont les actions les plus aimées auprès d’Allah ?",
+                options: ["Les plus difficiles une fois par an", "Les plus régulières, même si elles sont petites", "Celles que l’on montre à tout le monde"],
+                correct: 1,
+                explanation: "Tout à fait ! La régularité, même dans les petits gestes, est précieuse."
+            },
+            {
+                question: "Combien y a-t-il de prières obligatoires quotidiennes (Salat) dans la journée d’un musulman ?",
+                options: ["3 prières", "5 prières", "7 prières"],
+                correct: 1,
+                explanation: "Oui ! Fajr, Dhuhr, Asr, Maghrib et Isha : 5 rendez-vous pour illuminer la journée."
+            },
+            {
+                question: "Que signifie l’expression « SubhanAllah » que l’on répète dans le Tasbih ?",
+                options: ["Gloire et pureté à Allah", "Au revoir et à bientôt", "Bon appétit"],
+                correct: 0,
+                explanation: "Exact ! « SubhanAllah » signifie Gloire et pureté à Allah."
+            }
+        ];
+
+        // Niveaux spirituels ludiques
+        const LEVELS = [
+            { min: 0, title: "Graine de Lumière" },
+            { min: 100, title: "Cœur Éveillé" },
+            { min: 250, title: "Chercheur de Sagesse" },
+            { min: 450, title: "Gardien de la Lanterne" },
+            { min: 700, title: "Étoile Bienveillante" },
+            { min: 1000, title: "Cœur Rayonnant (Nour)" }
+        ];
+
+        /* ==========================================================================
+           ÉTAT DE L'APPLICATION & SAUVEGARDE LOCALE (LOCALSTORAGE)
+           ========================================================================== */
+        const TODAY_KEY = new Date().toISOString().split('T')[0];
+
+        let state = {
+            points: 0,
+            city: 'alger',
+            soundEnabled: true,
+            lastDate: TODAY_KEY,
+            prayedToday: [],       // ['fajr', 'dhuhr', ...]
+            readWisdomIds: [],     // ['w1', ...]
+            saidAdhkarIds: [],     // ['a1', ...]
+            tasbihCount: 0,
+            tasbihCycles: 0,
+            tasbihGoal: 33,
+            selectedDhikrIdx: 0,
+            completedChallenges: [],
+            dailyActions: 0,
+            quizCompletedToday: false
+        };
+
+        let currentWisdomHand = [];
+        let currentQuizQuestions = [];
+        let quizIndex = 0;
+        let quizScore = 0;
+
+        function loadState() {
+            try {
+                const saved = localStorage.getItem('nour_el_qalb_state_v1');
+                if (saved) {
+                    const parsed = JSON.parse(saved);
+                    state = { ...state, ...parsed };
+                    // Réinitialiser les validations quotidiennes si on a changé de jour
+                    if (state.lastDate !== TODAY_KEY) {
+                        state.lastDate = TODAY_KEY;
+                        state.prayedToday = [];
+                        state.saidAdhkarIds = [];
+                        state.completedChallenges = [];
+                        state.dailyActions = 0;
+                        state.quizCompletedToday = false;
+                    }
+                }
+            } catch (e) {
+                console.warn("Impossible de charger la sauvegarde :", e);
+            }
+        }
+
+        function saveState() {
+            try {
+                localStorage.setItem('nour_el_qalb_state_v1', JSON.stringify(state));
+            } catch (e) {
+                console.warn("Impossible de sauvegarder :", e);
+            }
+        }
+
+        /* ==========================================================================
+           SYSTÈME SONORE DOUX (TONE.JS - ZÉRO URL EXTERNE)
+           ========================================================================== */
+        let synth = null;
+
+        async function playChime(type = 'reward') {
+            if (!state.soundEnabled) return;
+            try {
+                if (Tone.context.state !== 'running') {
+                    await Tone.start();
+                }
+                if (!synth) {
+                    synth = new Tone.PolySynth(Tone.Synth, {
+                        oscillator: { type: 'sine' },
+                        envelope: { attack: 0.02, decay: 0.3, sustain: 0.1, release: 0.8 }
+                    }).toDestination();
+                    synth.volume.value = -12;
+                }
+
+                const now = Tone.now();
+                if (type === 'tap') {
+                    synth.triggerAttackRelease('E5', '32n', now);
+                } else if (type === 'flip') {
+                    synth.triggerAttackRelease('C5', '16n', now);
+                    synth.triggerAttackRelease('G5', '16n', now + 0.07);
+                } else if (type === 'levelup') {
+                    synth.triggerAttackRelease('C5', '8n', now);
+                    synth.triggerAttackRelease('E5', '8n', now + 0.1);
+                    synth.triggerAttackRelease('G5', '8n', now + 0.2);
+                    synth.triggerAttackRelease('C6', '4n', now + 0.3);
+                } else {
+                    // reward par défaut
+                    synth.triggerAttackRelease('G5', '16n', now);
+                    synth.triggerAttackRelease('B5', '8n', now + 0.09);
+                }
+            } catch (err) {
+                // Silencieux si l'audio est bloqué par le navigateur
+            }
+        }
+
+        function toggleSound() {
+            state.soundEnabled = !state.soundEnabled;
+            document.getElementById('sound-icon').textContent = state.soundEnabled ? '🔊' : '🔇';
+            saveState();
+            showToast(state.soundEnabled ? 'Sons doux activés 🔔' : 'Mode silencieux activé 🔇');
+        }
+
+        /* ==========================================================================
+           EFFETS VISUELS : ÉTOILES CONFETTIS & TOASTS
+           ========================================================================== */
+        function spawnStarConfetti(event, count = 10) {
+            const symbols = ['✨', '⭐', '🌟', '💫'];
+            let originX = window.innerWidth / 2;
+            let originY = window.innerHeight / 3;
+
+            if (event && event.clientX && event.clientY) {
+                originX = event.clientX;
+                originY = event.clientY;
+            }
+
+            for (let i = 0; i < count; i++) {
+                const el = document.createElement('div');
+                el.className = 'star-particle text-lg sm:text-xl select-none';
+                el.textContent = symbols[Math.floor(Math.random() * symbols.length)];
+                
+                const angle = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.5;
+                const velocity = 55 + Math.random() * 75;
+                const tx = Math.cos(angle) * velocity;
+                const ty = Math.sin(angle) * velocity - 25;
+
+                el.style.left = `${originX}px`;
+                el.style.top = `${originY}px`;
+                el.style.setProperty('--tx', `${tx}px`);
+                el.style.setProperty('--ty', `${ty}px`);
+
+                document.body.appendChild(el);
+                setTimeout(() => el.remove(), 950);
+            }
+        }
+
+        function showToast(message, subtext = '') {
+            const container = document.getElementById('toast-container');
+            const toast = document.createElement('div');
+            toast.className = 'pointer-events-auto bg-night-800/95 border border-gold-400/40 text-white px-4 py-3 rounded-2xl shadow-2xl backdrop-blur-md flex items-center gap-3 transform transition-all duration-300 translate-y-4 opacity-0';
+            toast.innerHTML = `
+                <div class="w-8 h-8 rounded-full bg-gold-400/20 flex items-center justify-center text-gold-400 shrink-0">✨</div>
+                <div class="text-xs sm:text-sm">
+                    <div class="font-bold text-gold-300">${message}</div>
+                    ${subtext ? `<div class="text-slate-300 text-xs mt-0.5">${subtext}</div>` : ''}
+                </div>
+            `;
+            container.appendChild(toast);
+
+            requestAnimationFrame(() => {
+                toast.classList.remove('translate-y-4', 'opacity-0');
+            });
+
+            setTimeout(() => {
+                toast.classList.add('opacity-0', 'translate-y-2');
+                setTimeout(() => toast.remove(), 300);
+            }, 3200);
+        }
+
+        /* ==========================================================================
+           SYSTÈME DE POINTS NOUR & ILLUMINATION DE LA LANTERNE
+           ========================================================================== */
+        function getCurrentLevelInfo(pts) {
+            let currentIdx = 0;
+            for (let i = 0; i < LEVELS.length; i++) {
+                if (pts >= LEVELS[i].min) {
+                    currentIdx = i;
+                }
+            }
+            const current = LEVELS[currentIdx];
+            const next = LEVELS[currentIdx + 1] || { min: current.min + 500, title: "Maître de Lumière" };
+            const progress = Math.min(100, Math.round(((pts - current.min) / (next.min - current.min)) * 100));
+
+            return {
+                number: currentIdx + 1,
+                title: current.title,
+                currentMin: current.min,
+                nextMin: next.min,
+                progress: Math.max(8, progress)
+            };
+        }
+
+        function addNourPoints(amount, reason, event = null) {
+            const oldLevel = getCurrentLevelInfo(state.points).number;
+            state.points += amount;
+            state.dailyActions += 1;
+            const newLevelInfo = getCurrentLevelInfo(state.points);
+
+            saveState();
+            updateDashboardUI();
+            spawnStarConfetti(event, amount >= 20 ? 16 : 9);
+
+            if (newLevelInfo.number > oldLevel) {
+                playChime('levelup');
+                showToast(`🎉 Niveau ${newLevelInfo.number} atteint : ${newLevelInfo.title} !`, `+${amount} pts Nour • Ta lanterne brille encore plus fort !`);
+            } else {
+                playChime('reward');
+                showToast(`+${amount} points Nour !`, reason);
+            }
+        }
+
+        function updateDashboardUI() {
+            const lvl = getCurrentLevelInfo(state.points);
+
+            document.getElementById('header-points').textContent = state.points;
+            document.getElementById('level-title').textContent = lvl.title;
+            document.getElementById('level-number').textContent = lvl.number;
+            document.getElementById('xp-current').textContent = state.points;
+            document.getElementById('xp-next').textContent = lvl.nextMin;
+            document.getElementById('xp-bar').style.width = `${lvl.progress}%`;
+            document.getElementById('daily-actions-count').textContent = state.dailyActions;
+
+            const badgeEl = document.getElementById('badge-status');
+            if (state.quizCompletedToday) {
+                badgeEl.innerHTML = '🏅 Badge du jour : <span class="text-emerald-400 font-bold">Étoile du Savoir débloquée !</span>';
+            } else {
+                badgeEl.textContent = '🏅 Défi du jour : À relever';
+            }
+
+            // Ajuster la luminosité de la lanterne selon les points (entre 0 et 500+ pts)
+            const intensity = Math.min(1, 0.25 + (state.points / 400));
+            const glowRadius = Math.round(12 + intensity * 28);
+            const lanternWrapper = document.getElementById('lantern-wrapper');
+            const lanternAura = document.getElementById('lantern-aura');
+            const innerGlow = document.getElementById('lantern-inner-glow');
+
+            lanternWrapper.style.filter = `drop-shadow(0 0 ${glowRadius}px rgba(251, 191, 36, ${0.35 + intensity * 0.55}))`;
+            lanternAura.style.opacity = `${0.2 + intensity * 0.6}`;
+            lanternAura.style.transform = `scale(${0.9 + intensity * 0.35})`;
+            if (innerGlow) {
+                innerGlow.setAttribute('r', `${22 + intensity * 16}`);
+                innerGlow.setAttribute('fill-opacity', `${0.3 + intensity * 0.5}`);
+            }
+        }
+
+        function interactWithLantern(event) {
+            const reminders = [
+                "« Allah est la Lumière des cieux et de la terre. » (Coran 24:35)",
+                "Prends un instant pour respirer et dire : Alhamdulillah 🌸",
+                "Ta lanterne intérieure grandit à chaque bonne intention ✨",
+                "N’oublie pas : même un petit pas vers le bien compte énormément 🌙"
+            ];
+            const msg = reminders[Math.floor(Math.random() * reminders.length)];
+            playChime('flip');
+            spawnStarConfetti(event, 7);
+            showToast("Lumière du Cœur ✨", msg);
+        }
+
+        /* ==========================================================================
+           NAVIGATION PAR ONGLETS
+           ========================================================================== */
+        function switchTab(tabName) {
+            // Mise à jour style des boutons
+            document.querySelectorAll('.tab-btn').forEach(btn => {
+                if (btn.dataset.tab === tabName) {
+                    btn.className = 'tab-btn active px-4 py-2.5 rounded-xl text-sm font-semibold transition flex items-center gap-2 bg-gradient-to-r from-emerald-500 to-teal-600 text-white shadow-lg';
+                } else {
+                    btn.className = 'tab-btn px-4 py-2.5 rounded-xl text-sm font-semibold transition flex items-center gap-2 text-slate-300 hover:bg-night-800';
+                }
+            });
+
+            // Affichage des sections
+            const sections = {
+                salat: document.getElementById('section-salat'),
+                wisdom: document.getElementById('section-wisdom'),
+                adhkar: document.getElementById('section-adhkar'),
+                challenges: document.getElementById('section-challenges'),
+                quiz: document.getElementById('section-quiz')
+            };
+
+            Object.entries(sections).forEach(([key, el]) => {
+                if (el) {
+                    if (tabName === 'all' || tabName === key) {
+                        el.classList.remove('hidden');
+                    } else {
+                        el.classList.add('hidden');
+                    }
+                }
+            });
+        }
+
+        /* ==========================================================================
+           2. LOGIQUE HORAIRES DE SALAT & COMPTE À REBOURS
+           ========================================================================== */
+        function changeCity(cityKey) {
+            state.city = cityKey;
+            saveState();
+            renderPrayers();
+            updatePrayerCountdown();
+            showToast(`Ville mise à jour : ${CITY_SCHEDULES[cityKey].name} 🕌`);
+        }
+
+        function renderPrayers() {
+            const cityData = CITY_SCHEDULES[state.city] || CITY_SCHEDULES.alger;
+            document.getElementById('city-name-display').textContent = cityData.name;
+            document.getElementById('city-selector').value = state.city;
+
+            const grid = document.getElementById('prayers-grid');
+            grid.innerHTML = '';
+
+            const nextPrayer = getNextPrayer();
+
+            cityData.prayers.forEach(p => {
+                const isPrayed = state.prayedToday.includes(p.id);
+                const isNext = nextPrayer && nextPrayer.id === p.id;
+
+                const card = document.createElement('div');
+                card.className = `rounded-2xl p-4 border transition-all duration-300 flex flex-col justify-between ${
+                    isPrayed 
+                        ? 'bg-emerald-950/40 border-emerald-400/50 shadow-lg shadow-emerald-500/10' 
+                        : isNext 
+                            ? 'bg-gradient-to-b from-night-800 to-night-900 border-gold-400/60 shadow-lg shadow-gold-400/10' 
+                            : 'bg-night-900/75 border-white/10 hover:border-white/20'
+                }`;
+
+                card.innerHTML = `
+                    <div>
+                        <div class="flex items-center justify-between mb-2">
+                            <span class="text-2xl">${p.icon}</span>
+                            ${isNext && !isPrayed ? '<span class="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-gold-400/20 text-gold-300 border border-gold-400/30">Prochaine</span>' : ''}
+                            ${isPrayed ? '<span class="text-xs font-bold text-emerald-400">✓ Accomplie</span>' : ''}
+                        </div>
+                        <div class="flex items-baseline justify-between">
+                            <h4 class="font-display font-bold text-lg text-white">${p.name}</h4>
+                            <span class="font-arabic text-lg text-gold-400/90">${p.arabic}</span>
+                        </div>
+                        <p class="text-xs text-slate-400 mt-0.5">${p.desc}</p>
+                        <div class="font-display font-extrabold text-2xl text-gold-300 my-3 tabular-nums">${p.time}</div>
+                    </div>
+
+                    <button onclick="togglePrayer('${p.id}', '${p.name}', event)" class="w-full py-2.5 px-3 rounded-xl text-xs font-bold transition flex items-center justify-center gap-1.5 active:scale-95 cursor-pointer ${
+                        isPrayed
+                            ? 'bg-emerald-500/20 text-emerald-300 border border-emerald-400/40 hover:bg-emerald-500/30'
+                            : 'bg-gradient-to-r from-gold-400 to-amber-500 hover:from-gold-300 hover:to-amber-400 text-night-950 shadow-md'
+                    }">
+                        ${isPrayed ? '🌟 Prière validée !' : 'J’ai prié ! ✨ (+15)'}
+                    </button>
+                `;
+                grid.appendChild(card);
+            });
+        }
+
+        function togglePrayer(id, name, event) {
+            const idx = state.prayedToday.indexOf(id);
+            if (idx === -1) {
+                state.prayedToday.push(id);
+                addNourPoints(15, `Prière de ${name} accomplie ! Qu’Allah l’accepte 🤲`, event);
+            } else {
+                state.prayedToday.splice(idx, 1);
+                saveState();
+                showToast(`Prière de ${name} décochée`);
+            }
+            renderPrayers();
+        }
+
+        function getNextPrayer() {
+            const cityData = CITY_SCHEDULES[state.city] || CITY_SCHEDULES.alger;
+            const now = new Date();
+            const currentMinutes = now.getHours() * 60 + now.getMinutes();
+
+            for (const p of cityData.prayers) {
+                const [h, m] = p.time.split(':').map(Number);
+                const pMinutes = h * 60 + m;
+                if (pMinutes > currentMinutes) {
+                    return { ...p, targetDate: new Date(now.getFullYear(), now.getMonth(), now.getDate(), h, m, 0) };
+                }
+            }
+
+            // Sinon, la prochaine est Fajr demain
+            const first = cityData.prayers[0];
+            const [fh, fm] = first.time.split(':').map(Number);
+            const tomorrow = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1, fh, fm, 0);
+            return { ...first, targetDate: tomorrow };
+        }
+
+        function updatePrayerCountdown() {
+            const next = getNextPrayer();
+            if (!next) return;
+
+            document.getElementById('next-prayer-name').textContent = next.name;
+            const diffMs = next.targetDate - new Date();
+            if (diffMs <= 0) {
+                document.getElementById('prayer-countdown').textContent = "C'est l'heure !";
+                return;
+            }
+
+            const totalSec = Math.floor(diffMs / 1000);
+            const hrs = String(Math.floor(totalSec / 3600)).padStart(2, '0');
+            const mins = String(Math.floor((totalSec % 3600) / 60)).padStart(2, '0');
+            const secs = String(totalSec % 60).padStart(2, '0');
+
+            document.getElementById('prayer-countdown').textContent = `${hrs}:${mins}:${secs}`;
+        }
+
+        /* ==========================================================================
+           3. CARTES MYSTÈRES (CORAN & HADITHS À RETOURNER EN 3D)
+           ========================================================================== */
+        function pickRandomWisdomCards() {
+            const shuffled = [...WISDOM_DECK].sort(() => 0.5 - Math.random());
+            currentWisdomHand = shuffled.slice(0, 3);
+        }
+
+        function shuffleWisdomCards(event) {
+            playChime('flip');
+            pickRandomWisdomCards();
+            renderWisdomCards();
+            showToast("Nouvelles cartes tirées ! 🃏", "Clique sur une carte pour révéler sa sagesse.");
+        }
+
+        function renderWisdomCards() {
+            const grid = document.getElementById('wisdom-cards-grid');
+            grid.innerHTML = '';
+
+            currentWisdomHand.forEach((card, index) => {
+                const isAlreadyRead = state.readWisdomIds.includes(card.id);
+
+                const wrapper = document.createElement('div');
+                wrapper.className = 'perspective-1000 h-[370px] sm:h-[390px] cursor-pointer group';
+                wrapper.onclick = (e) => flipWisdomCard(wrapper, card, e);
+
+                wrapper.innerHTML = `
+                    <div class="card-inner relative w-full h-full transform-style-3d">
+                        <!-- FACE AVANT (CARTE MYSTÈRE) -->
+                        <div class="backface-hidden absolute inset-0 rounded-3xl bg-gradient-to-br from-night-800 via-night-900 to-night-950 border-2 ${isAlreadyRead ? 'border-emerald-500/40' : 'border-gold-400/40'} p-6 flex flex-col items-center justify-between text-center shadow-xl group-hover:border-gold-400 transition">
+                            <div class="w-full flex justify-between items-center text-xs text-slate-400">
+                                <span>Carte #${index + 1}</span>
+                                ${isAlreadyRead ? '<span class="text-emerald-400 font-semibold">✓ Découverte</span>' : '<span class="text-gold-400 font-semibold">✨ Mystère</span>'}
+                            </div>
+
+                            <div class="my-auto flex flex-col items-center">
+                                <div class="w-20 h-20 rounded-2xl bg-gradient-to-tr from-gold-400/20 to-emerald-400/20 border border-gold-400/40 flex items-center justify-center mb-4 group-hover:scale-110 transition-transform duration-300 shadow-lg shadow-gold-500/10">
+                                    <span class="text-4xl">${card.type.includes('Coran') ? '📖' : '🕌'}</span>
+                                </div>
+                                <span class="text-xs uppercase tracking-widest text-gold-400 font-bold mb-1">${card.type}</span>
+                                <h4 class="font-display font-bold text-lg text-white">Révéler une sagesse</h4>
+                                <p class="text-xs text-slate-400 mt-2 max-w-[220px]">Touche cette carte pour découvrir une parole lumineuse</p>
+                            </div>
+
+                            <div class="w-full py-2.5 rounded-xl bg-white/5 border border-white/10 text-xs font-semibold text-gold-300 group-hover:bg-gold-400 group-hover:text-night-950 transition">
+                                Retourner la carte ↻
+                            </div>
+                        </div>
+
+                        <!-- FACE ARRIÈRE (CONTENU RÉVÉLÉ) -->
+                        <div class="backface-hidden rotate-y-180 absolute inset-0 rounded-3xl bg-gradient-to-b from-night-800 to-night-950 border-2 border-emerald-400/50 p-5 flex flex-col justify-between shadow-2xl overflow-y-auto">
+                            <div>
+                                <div class="flex items-center justify-between gap-2 mb-2">
+                                    <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold ${card.type.includes('Coran') ? 'bg-gold-400/20 text-gold-300' : 'bg-emerald-400/20 text-emerald-300'}">
+                                        ${card.type}
+                                    </span>
+                                    <span class="text-[11px] text-slate-400 font-medium">${card.source}</span>
+                                </div>
+
+                                <p dir="rtl" class="font-arabic text-xl sm:text-2xl text-gold-300 text-right leading-relaxed my-2 bg-night-950/60 p-3 rounded-2xl border border-white/5">
+                                    ${card.arabic}
+                                </p>
+
+                                <p class="text-[11px] text-emerald-300/90 italic mb-1.5">${card.phonetic}</p>
+                                <p class="text-xs sm:text-sm font-semibold text-white leading-snug mb-2">${card.french}</p>
+                                <p class="text-xs text-slate-300 bg-white/5 p-2.5 rounded-xl border border-white/5 leading-relaxed">
+                                    💡 ${card.note}
+                                </p>
+                            </div>
+
+                            <button onclick="validateWisdomRead(event, '${card.id}')" class="mt-3 w-full py-2.5 px-3 rounded-xl text-xs font-bold transition flex items-center justify-center gap-1.5 active:scale-95 ${
+                                isAlreadyRead
+                                    ? 'bg-emerald-500/20 text-emerald-300 border border-emerald-400/40'
+                                    : 'bg-gradient-to-r from-emerald-400 to-teal-500 hover:from-emerald-300 hover:to-teal-400 text-night-950 shadow-md'
+                            }">
+                                ${isAlreadyRead ? '✨ Sagesse intégrée !' : 'J’ai lu et compris (+15 Nour) 🌟'}
+                            </button>
+                        </div>
+                    </div>
+                `;
+                grid.appendChild(wrapper);
+            });
+        }
+
+        function flipWisdomCard(wrapperEl, card, event) {
+            // Éviter le retournement si on clique directement sur le bouton de validation
+            if (event.target.closest('button')) return;
+            const inner = wrapperEl.querySelector('.card-inner');
+            if (!inner.classList.contains('rotate-y-180')) {
+                inner.classList.add('rotate-y-180');
+                playChime('flip');
+            }
+        }
+
+        function validateWisdomRead(event, cardId) {
+            event.stopPropagation();
+            if (!state.readWisdomIds.includes(cardId)) {
+                state.readWisdomIds.push(cardId);
+                addNourPoints(15, "Sagesse lue et méditée !", event);
+                renderWisdomCards();
+                // Garder la carte retournée visuellement après re-rendu
+                setTimeout(() => {
+                    const idx = currentWisdomHand.findIndex(c => c.id === cardId);
+                    if (idx !== -1) {
+                        const cards = document.querySelectorAll('#wisdom-cards-grid .card-inner');
+                        if (cards[idx]) cards[idx].classList.add('rotate-y-180');
+                    }
+                }, 10);
+            } else {
+                showToast("Tu as déjà récolté la lumière de cette carte ✨");
+            }
+        }
+
+        /* ==========================================================================
+           4. TRUCS À DIRE (ADHKAR) & COMPTEUR TASBIH INTERACTIF
+           ========================================================================== */
+        function renderAdhkar() {
+            const list = document.getElementById('adhkar-list');
+            list.innerHTML = '';
+
+            ADHKAR_LIST.forEach(item => {
+                const isSaid = state.saidAdhkarIds.includes(item.id);
+                const el = document.createElement('div');
+                el.className = `rounded-2xl p-4 sm:p-5 border transition ${
+                    isSaid 
+                        ? 'bg-emerald-950/30 border-emerald-400/40' 
+                        : 'bg-night-900/80 border-white/10 hover:border-white/20'
+                }`;
+
+                el.innerHTML = `
+                    <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+                        <span class="font-display font-bold text-sm sm:text-base text-white">${item.situation}</span>
+                        <span class="text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-white/5 text-slate-300 border border-white/10">${item.tag}</span>
+                    </div>
+                    <p dir="rtl" class="font-arabic text-xl sm:text-2xl text-gold-300 text-right my-2">${item.arabic}</p>
+                    <p class="text-xs text-emerald-300/90 italic mb-1">${item.phonetic}</p>
+                    <p class="text-xs sm:text-sm text-slate-300 mb-3">${item.french}</p>
+                    
+                    <div class="flex justify-end">
+                        <button onclick="validateAdhkar('${item.id}', event)" class="px-4 py-2 rounded-xl text-xs font-bold transition flex items-center gap-1.5 active:scale-95 cursor-pointer ${
+                            isSaid
+                                ? 'bg-emerald-500/20 text-emerald-300 border border-emerald-400/40'
+                                : 'bg-night-800 hover:bg-gold-400 hover:text-night-950 text-gold-300 border border-gold-400/30'
+                        }">
+                            ${isSaid ? '✓ Dit aujourd’hui' : 'Je l’ai dit ! 🤲 (+10 Nour)'}
+                        </button>
+                    </div>
+                `;
+                list.appendChild(el);
+            });
+        }
+
+        function validateAdhkar(id, event) {
+            if (!state.saidAdhkarIds.includes(id)) {
+                state.saidAdhkarIds.push(id);
+                addNourPoints(10, "Invocation récitée avec le cœur 🤲", event);
+                renderAdhkar();
+            } else {
+                playChime('tap');
+                showToast("Qu’Allah accepte ton invocation ! ✨");
+            }
+        }
+
+        // Fonctions du Tasbih
+        function setTasbihGoal(goal) {
+            state.tasbihGoal = goal;
+            if (state.tasbihCount >= goal) {
+                state.tasbihCount = 0;
+            }
+            saveState();
+            updateTasbihUI();
+            playChime('tap');
+            showToast(`Objectif du Tasbih réglé sur ${goal} fois 📿`);
+        }
+
+        function selectDhikr(idx) {
+            state.selectedDhikrIdx = idx;
+            saveState();
+            updateTasbihUI();
+            playChime('tap');
+        }
+
+        function updateTasbihUI() {
+            const option = DHIKR_OPTIONS[state.selectedDhikrIdx] || DHIKR_OPTIONS[0];
+            const goal = state.tasbihGoal || 33;
+
+            document.getElementById('tasbih-arabic').textContent = option.arabic;
+            document.getElementById('tasbih-meaning').textContent = option.meaning;
+            document.getElementById('tasbih-count').textContent = state.tasbihCount;
+            document.getElementById('tasbih-goal-label').textContent = `/ ${goal}`;
+            document.getElementById('tasbih-cycles').textContent = state.tasbihCycles;
+
+            // Boutons d'objectif (30, 33, 100)
+            [30, 33, 100].forEach(g => {
+                const gBtn = document.getElementById(`goal-btn-${g}`);
+                if (gBtn) {
+                    if (g === goal) {
+                        gBtn.className = 'goal-btn px-2.5 py-1 rounded-lg text-xs font-bold bg-gold-400 text-night-950 border border-gold-400 transition shadow';
+                    } else {
+                        gBtn.className = 'goal-btn px-2.5 py-1 rounded-lg text-xs font-bold bg-night-950/80 text-slate-300 border border-white/10 hover:border-gold-400/50 transition';
+                    }
+                }
+            });
+
+            // Boutons sélecteurs de formule
+            DHIKR_OPTIONS.forEach((_, i) => {
+                const btn = document.getElementById(`dhikr-btn-${i}`);
+                if (btn) {
+                    if (i === state.selectedDhikrIdx) {
+                        btn.className = 'dhikr-select-btn py-2 px-2 rounded-xl text-xs font-bold bg-emerald-500 text-night-950 transition shadow';
+                    } else {
+                        btn.className = 'dhikr-select-btn py-2 px-2 rounded-xl text-xs font-bold text-slate-300 hover:bg-night-800 transition';
+                    }
+                }
+            });
+
+            // Progression cercle SVG (circonférence = 2 * pi * 68 ≈ 427.25)
+            const circumference = 427.25;
+            const ratio = Math.min(1, state.tasbihCount / goal);
+            const offset = circumference - ratio * circumference;
+            document.getElementById('tasbih-progress-ring').style.strokeDashoffset = offset;
+        }
+
+        function incrementTasbih(event) {
+            const goal = state.tasbihGoal || 33;
+            const option = DHIKR_OPTIONS[state.selectedDhikrIdx] || DHIKR_OPTIONS[0];
+            state.tasbihCount += 1;
+
+            if (state.tasbihCount >= goal) {
+                state.tasbihCount = 0;
+                state.tasbihCycles += 1;
+                const bonus = goal >= 100 ? 35 : 15;
+                addNourPoints(bonus, `Objectif de ${goal} ${option.name} complété ! MashAllah 📿`, event);
+
+                // Auto-validation des défis liés au Tasbih
+                if (option.name === 'SubhanAllah' && goal >= 30 && !state.completedChallenges.includes('ch_subhan30')) {
+                    state.completedChallenges.push('ch_subhan30');
+                    renderChallenges();
+                }
+                if (option.name === 'Astaghfirullah' && goal >= 100 && !state.completedChallenges.includes('ch_istighfar100')) {
+                    state.completedChallenges.push('ch_istighfar100');
+                    renderChallenges();
+                }
+            } else {
+                playChime('tap');
+                if (state.tasbihCount % 10 === 0) {
+                    spawnStarConfetti(event, 4);
+                }
+            }
+            saveState();
+            updateTasbihUI();
+        }
+
+        function resetTasbih() {
+            state.tasbihCount = 0;
+            saveState();
+            updateTasbihUI();
+            playChime('tap');
+            showToast("Compteur remis à 0 🔄");
+        }
+
+        /* ==========================================================================
+           DÉFIS SPIRITUELS DU JOUR
+           ========================================================================== */
+        function renderChallenges() {
+            const grid = document.getElementById('challenges-grid');
+            if (!grid) return;
+            grid.innerHTML = '';
+
+            document.getElementById('challenges-completed-count').textContent = state.completedChallenges.length;
+
+            DAILY_CHALLENGES.forEach(ch => {
+                const isDone = state.completedChallenges.includes(ch.id);
+                const card = document.createElement('div');
+                card.className = `rounded-2xl p-5 border flex flex-col justify-between transition-all ${
+                    isDone
+                        ? 'bg-emerald-950/40 border-emerald-400/50 shadow-lg shadow-emerald-500/10'
+                        : 'bg-night-900/80 border-white/10 hover:border-gold-400/40'
+                }`;
+
+                card.innerHTML = `
+                    <div>
+                        <div class="flex items-center justify-between mb-3">
+                            <span class="text-3xl">${ch.icon}</span>
+                            <span class="text-xs font-bold px-2.5 py-0.5 rounded-full ${isDone ? 'bg-emerald-500/20 text-emerald-300' : 'bg-gold-400/15 text-gold-300'}">
+                                +${ch.reward} Nour
+                            </span>
+                        </div>
+                        <h4 class="font-display font-bold text-base text-white mb-1">${ch.title}</h4>
+                        <p class="text-xs text-slate-300 leading-relaxed mb-4">${ch.desc}</p>
+                    </div>
+
+                    <button onclick="completeChallenge('${ch.id}', ${ch.reward}, '${ch.title.replace(/'/g, "\\'")}', event)" class="w-full py-2.5 px-3 rounded-xl text-xs font-bold transition flex items-center justify-center gap-1.5 active:scale-95 cursor-pointer ${
+                        isDone
+                            ? 'bg-emerald-500/20 text-emerald-300 border border-emerald-400/40'
+                            : 'bg-gradient-to-r from-emerald-500 to-teal-600 hover:from-emerald-400 hover:to-teal-500 text-white shadow'
+                    }">
+                        ${isDone ? '🏆 Défi relevé !' : 'Valider le défi ✨'}
+                    </button>
+                `;
+                grid.appendChild(card);
+            });
+        }
+
+        function completeChallenge(id, reward, title, event) {
+            if (!state.completedChallenges.includes(id)) {
+                state.completedChallenges.push(id);
+                addNourPoints(reward, `Défi « ${title} » accompli ! MashAllah 🌟`, event);
+                renderChallenges();
+            } else {
+                showToast("Tu as déjà relevé ce défi aujourd’hui ! 🏆");
+            }
+        }
+
+        /* ==========================================================================
+           5. MINI-QUIZ RAPIDE DU JOUR
+           ========================================================================== */
+        function initQuiz() {
+            const shuffled = [...QUIZ_POOL].sort(() => 0.5 - Math.random());
+            currentQuizQuestions = shuffled.slice(0, 3);
+            quizIndex = 0;
+            quizScore = 0;
+            renderQuizStep();
+        }
+
+        function restartQuiz() {
+            playChime('flip');
+            initQuiz();
+            showToast("Nouveau Mini-Quiz prêt ! 🎯");
+        }
+
+        function renderQuizStep() {
+            const container = document.getElementById('quiz-container');
+            if (!container) return;
+
+            if (quizIndex >= currentQuizQuestions.length) {
+                const earned = quizScore * 10;
+                container.innerHTML = `
+                    <div class="text-center py-4 space-y-4">
+                        <div class="w-16 h-16 mx-auto rounded-2xl bg-gold-400/20 border border-gold-400/40 flex items-center justify-center text-4xl animate-bounce">
+                            🏅
+                        </div>
+                        <h4 class="font-display text-xl sm:text-2xl font-extrabold text-white">
+                            Bravo ! Score : <span class="text-gold-400">${quizScore} / ${currentQuizQuestions.length}</span>
+                        </h4>
+                        <p class="text-xs sm:text-sm text-slate-300 max-w-md mx-auto">
+                            Tu as illuminé ton esprit avec de beaux rappels. Continue comme ça !
+                        </p>
+                        <div class="inline-block px-4 py-2 rounded-xl bg-emerald-500/20 border border-emerald-400/40 text-emerald-300 text-xs font-bold">
+                            ✨ +${earned} points Nour récoltés sur ce quiz
+                        </div>
+                    </div>
+                `;
+                return;
+            }
+
+            const q = currentQuizQuestions[quizIndex];
+            container.innerHTML = `
+                <div class="space-y-4">
+                    <div class="flex items-center justify-between text-xs text-slate-400">
+                        <span class="font-semibold text-gold-300">Question ${quizIndex + 1} sur ${currentQuizQuestions.length}</span>
+                        <span>Score actuel : <strong class="text-white">${quizScore}</strong></span>
+                    </div>
+
+                    <h4 class="font-display font-bold text-base sm:text-lg text-white leading-snug">
+                        ${q.question}
+                    </h4>
+
+                    <div id="quiz-options" class="grid grid-cols-1 gap-2.5 pt-1">
+                        ${q.options.map((opt, idx) => `
+                            <button onclick="answerQuiz(${idx}, event)" class="quiz-opt-btn w-full text-left p-3.5 rounded-xl bg-night-800/90 hover:bg-night-700 border border-white/10 hover:border-gold-400/50 text-xs sm:text-sm text-slate-200 font-medium transition flex items-center gap-3 cursor-pointer">
+                                <span class="w-6 h-6 rounded-lg bg-night-950 flex items-center justify-center text-xs font-bold text-gold-400 shrink-0">${String.fromCharCode(65 + idx)}</span>
+                                <span>${opt}</span>
+                            </button>
+                        `).join('')}
+                    </div>
+
+                    <div id="quiz-feedback" class="hidden rounded-xl p-3.5 text-xs sm:text-sm"></div>
+                </div>
+            `;
+        }
+
+        function answerQuiz(selectedIdx, event) {
+            const q = currentQuizQuestions[quizIndex];
+            const buttons = document.querySelectorAll('.quiz-opt-btn');
+            buttons.forEach((btn, idx) => {
+                btn.disabled = true;
+                btn.classList.remove('hover:bg-night-700', 'hover:border-gold-400/50');
+                if (idx === q.correct) {
+                    btn.classList.add('bg-emerald-500/25', 'border-emerald-400', 'text-emerald-200');
+                } else if (idx === selectedIdx && selectedIdx !== q.correct) {
+                    btn.classList.add('bg-rose-500/20', 'border-rose-400/60', 'text-rose-200');
+                } else {
+                    btn.classList.add('opacity-50');
+                }
+            });
+
+            const feedback = document.getElementById('quiz-feedback');
+            feedback.classList.remove('hidden');
+
+            if (selectedIdx === q.correct) {
+                quizScore += 1;
+                feedback.className = 'rounded-xl p-3.5 text-xs sm:text-sm bg-emerald-950/60 border border-emerald-400/40 text-emerald-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3';
+                addNourPoints(10, "Bonne réponse au Quiz ! 🎯", event);
+            } else {
+                playChime('tap');
+                feedback.className = 'rounded-xl p-3.5 text-xs sm:text-sm bg-night-800 border border-gold-400/30 text-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3';
+            }
+
+            if (quizIndex === currentQuizQuestions.length - 1 && !state.quizCompletedToday) {
+                state.quizCompletedToday = true;
+                saveState();
+                updateDashboardUI();
+            }
+
+            feedback.innerHTML = `
+                <span>${q.explanation}</span>
+                <button onclick="nextQuizQuestion()" class="shrink-0 px-4 py-2 rounded-xl bg-gold-400 hover:bg-gold-300 text-night-950 font-bold text-xs transition cursor-pointer">
+                    ${quizIndex < currentQuizQuestions.length - 1 ? 'Question suivante →' : 'Voir le résultat 🏅'}
+                </button>
+            `;
+        }
+
+        function nextQuizQuestion() {
+            quizIndex += 1;
+            renderQuizStep();
+        }
+
+        /* ==========================================================================
+           DÉCORATION ÉTOILÉE & INITIALISATION
+           ========================================================================== */
+        function generateBackgroundStars() {
+            const container = document.getElementById('stars-bg');
+            if (!container) return;
+            for (let i = 0; i < 38; i++) {
+                const star = document.createElement('div');
+                const size = Math.random() * 2.5 + 1;
+                star.className = 'absolute rounded-full bg-gold-300/60 animate-twinkle';
+                star.style.width = `${size}px`;
+                star.style.height = `${size}px`;
+                star.style.left = `${Math.random() * 100}%`;
+                star.style.top = `${Math.random() * 100}%`;
+                star.style.animationDelay = `${Math.random() * 3}s`;
+                container.appendChild(star);
+            }
+        }
+
+        function formatFrenchDate() {
+            const options = { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' };
+            const str = new Date().toLocaleDateString('fr-FR', options);
+            return str.charAt(0).toUpperCase() + str.slice(1);
+        }
+
+        window.onload = function () {
+            loadState();
+            generateBackgroundStars();
+
+            document.getElementById('current-date-display').textContent = formatFrenchDate();
+            document.getElementById('sound-icon').textContent = state.soundEnabled ? '🔊' : '🔇';
+
+            updateDashboardUI();
+            renderPrayers();
+            updatePrayerCountdown();
+            setInterval(updatePrayerCountdown, 1000);
+
+            pickRandomWisdomCards();
+            renderWisdomCards();
+            renderAdhkar();
+            updateTasbihUI();
+            renderChallenges();
+            initQuiz();
+        };
+    </script>
+</body>
+</html>
